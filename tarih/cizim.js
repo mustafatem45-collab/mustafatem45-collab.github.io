@@ -1,58 +1,41 @@
-// Çizimler: Van kedisi (dört hâli) ve konu nesneleri. Işık sol üstten gelir.
+// Çizimler: İstanbul manzarası, laleler ve konu nesneleri. Işık sol üstten gelir.
 const CIZIM = (() => {
-  const K = '#2a1622', KIZIL = '#c8663a', KOYU = '#a64d28', AK = '#fffaf6', GOLGE = '#f1d3c8';
+  // Osmanlı lalesi: ince, sivri yapraklı. (x, y) çiçeğin dibi, s ölçek, boy sapın uzunluğu
+  const lale = (x, y, s, renk, boy = 90, yon = 1) => `<g transform="translate(${x} ${y}) scale(${s * yon} ${s})"><path d="M0-2C5 ${boy * .3} -4 ${boy * .6} 0 ${boy}" fill="none" stroke="#2f7f55" stroke-width="4" stroke-linecap="round"/><path d="M-1 ${boy}C-26 ${boy * .75} -26 ${boy * .4} -17 ${boy * .18}-13 ${boy * .5} -6 ${boy * .7} -1 ${boy}z" fill="#3f9a68"/><path d="M1 ${boy}C24 ${boy * .8} 27 ${boy * .55} 20 ${boy * .32} 14 ${boy * .58} 7 ${boy * .74} 1 ${boy}z" fill="#24694a"/>
+    <path d="M0 0C-19-3-20-25-11-50-4-41-1-32 0-20z" fill="${renk}"/><path d="M0 0C19-3 20-25 11-50 4-41 1-32 0-20z" fill="${renk}"/><path d="M0 0C19-3 20-25 11-50 4-41 1-32 0-20z" fill="#0003"/><path d="M0 0C-11-12-9-36 0-56 9-36 11-12 0 0z" fill="${renk}"/><path d="M0 0C-11-12-9-36 0-56z" fill="#fff4"/></g>`;
+  const AK = '#fff3ec', GOLGE = '#e6c3b8', KURSUN = '#5d9d96', KKOYU = '#357772', KIRMIZI = '#c8283c';
+  const alem = (x, y) => `<path d="M${x} ${y}v-9" stroke="${AK}" stroke-width="2.4"/><path d="M${x + 3.5} ${y - 17}a5 5 0 1 0 0 8 4 4 0 0 1 0-8z" fill="${AK}"/>`;
+  const kubbe = (x, y, r) => `<path d="M${x - r} ${y}C${x - r} ${y - r * .75} ${x - r * .5} ${y - r} ${x} ${y - r * 1.06}C${x + r * .5} ${y - r} ${x + r} ${y - r * .75} ${x + r} ${y}z" fill="${KURSUN}"/><path d="M${x} ${y - r * 1.06}C${x + r * .5} ${y - r} ${x + r} ${y - r * .75} ${x + r} ${y}H${x + r * .35}C${x + r * .5} ${y - r * .5} ${x + r * .3} ${y - r * .85} ${x} ${y - r * 1.06}z" fill="${KKOYU}"/>`;
+  const minare = (x, ust, alt) => `<path d="M${x - 4} ${ust}h8V${alt}h-8z" fill="${AK}"/><path d="M${x + 1} ${ust}h3V${alt}h-3z" fill="${GOLGE}"/><path d="M${x - 5.5} ${ust}L${x} ${ust - 26}l5.5 26z" fill="${KKOYU}"/><path d="M${x - 8} ${ust + 20}h16l-3 7h-10zM${x - 8} ${ust + 52}h16l-3 7h-10z" fill="${AK}"/><path d="M${x + 1} ${ust + 20}h7l-3 7h-4zM${x + 1} ${ust + 52}h7l-3 7h-4z" fill="${GOLGE}"/>`;
+  const pencere = (x, y, w = 6, h = 11) => `<path d="M${x} ${y + h}v-${h - w / 2}q${w / 2}-${w} ${w} 0v${h - w / 2}z" fill="#7a3d3a"/>`;
+  const ev = (x, y, w, h, r) => `<path d="M${x} ${y - h}h${w}v${h}h-${w}z" fill="${r}"/><path d="M${x + w * .65} ${y - h}h${w * .35}v${h}h-${w * .35}z" fill="#0002"/><path d="M${x - 4} ${y - h}l5-9h${w - 2}l5 9z" fill="#a83a35"/><path d="M${x + 5} ${y - h + 6}h5v8h-5zM${x + w - 11} ${y - h + 6}h5v8h-5z" fill="#6d3230"/>`;
 
-  // Yüz: merkez 0,0; yaklaşık 130 x 120. hal: normal, mutlu, uzgun, uyku
-  function yuz(hal = 'normal') {
-    const yay = (x, d) => `<path d="M${x - 11} ${5 - d * 2}q11 ${d * 12} 22 0" fill="none" stroke="${K}" stroke-width="4" stroke-linecap="round"/>`;
-    const goz = (x, renk) => `<ellipse cx="${x}" cy="4" rx="11.5" ry="13" fill="${renk}"/><ellipse cx="${x}" cy="5" rx="6" ry="9.5" fill="${K}"/><circle cx="${x - 3.5}" cy="-1" r="3.4" fill="#fff"/>`;
-    const gozler = hal === 'mutlu' ? yay(-25, -1) + yay(25, -1) : hal === 'uyku' ? yay(-25, 1) + yay(25, 1)
-      : `<g class="goz">${goz(-25, '#4aa3d6')}${goz(25, '#d98432')}</g>` + (hal === 'uzgun' ? `<path d="M-38-14l16-6M38-14l-16-6" stroke="${KOYU}" stroke-width="4" stroke-linecap="round"/>` : '');
-    const agiz = hal === 'mutlu' ? '<path d="M-10 26q10 3 20 0-1 15-10 15t-10-15z" fill="#8c2740"/><path d="M-6 35q6-4 12 0-2 6-6 6t-6-6z" fill="#f08a9b"/>'
-      : hal === 'uzgun' ? `<path d="M-7 34q7-6 14 0" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`
-      : `<path d="M0 24q-1 7-9 7M0 24q1 7 9 7" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`;
-    return `<path d="M-52-12L-48-64q2-8 9-3L-8-42z" fill="${KIZIL}"/><path d="M52-12L48-64q-2-8-9-3L8-42z" fill="${KOYU}"/>
-      <path d="M-43-28l-1-26 20 16z" fill="#f3a596"/><path d="M43-28l1-26-20 16z" fill="#dd8878"/>
-      <path d="M-58 2C-58-30-34-48 0-48S58-30 58 2c0 7 5 13 9 18-6 0-10 3-13 8-10 14-30 20-54 20s-44-6-54-20c-3-5-7-8-13-8 4-5 9-11 9-18z" fill="${AK}"/>
-      <path d="M50-23C56-14 58-6 58 2c0 7 5 13 9 18-6 0-10 3-13 8-10 14-30 20-54 20C34 42 50 18 50-23z" fill="${GOLGE}"/>
-      <path d="M-56-11C-51-33-32-46-8-48-10-33-18-20-33-15c-8 2-16 1-23 4z" fill="${KIZIL}"/><path d="M56-11C51-33 32-46 8-48 10-33 18-20 33-15c8 2 16 1 23 4z" fill="${KOYU}"/>
-      ${gozler}<path d="M-6 16h12q-1 7-6 8-5-1-6-8z" fill="#e8738a"/>${agiz}
-      <path d="M-42 20l-22-3M-42 27l-20 5M42 20l22-3M42 27l20 5" stroke="#d9b3a6" stroke-width="2.4" stroke-linecap="round"/>`;
-  }
-
-  const kitap = (x, y, w, renk, koyu) => `<path d="M${x} ${y}h${w}v17H${x}q-6-8 0-17z" fill="${renk}"/><path d="M${x + 5} ${y + 3.5}h${w - 5}v10h-${w - 5}z" fill="#fff4ee"/><path d="M${x} ${y + 13.5}h${w}v3.5H${x}z" fill="${koyu}"/>`;
-
-  // Ana ekran: kedi kitap okuyor. Kartların en az yarısı bilinen her konu yığına bir kitap ekler.
+  // Ana ekran: her yarısı öğrenilen konu bahçeye bir lale ekler
+  const YER = [[28, 338, .82], [372, 336, .8], [62, 356, .7], [338, 360, .68], [96, 368, .62], [304, 370, .6], [4, 358, .72], [396, 358, .7], [128, 374, .56], [272, 375, .55], [158, 378, .52], [242, 379, .5], [46, 374, .6], [356, 376, .6], [200, 380, .5]];
   function kapak(biten) {
-    const renkler = ['#7a2b52', '#c8663a', ...biten.slice(0, 7)];
-    const yigin = renkler.map((r, i) => kitap(26 + [0, 9, 3, 12, 5][i % 5], 327 - i * 17, [92, 80, 88, 76, 84][i % 5], r, '#0003')).join('');
-    return `<svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Kitap okuyan, bir gözü mavi bir gözü bakır rengi Van kedisi">
-      <circle cx="236" cy="252" r="142" fill="var(--isik)"/>
-      <path class="kuyruk" d="M296 336c44 0 62-32 54-66-6-24-28-26-30-8-2 14 14 16 14 30 0 16-20 22-44 22z" fill="${KIZIL}"/>
-      <path d="M176 352c-8-52 14-92 60-92s70 40 62 92z" fill="${AK}"/><path d="M262 264c26 12 42 44 36 88h-42c14-26 16-58 6-88z" fill="${GOLGE}"/>
-      <g transform="translate(236 226) scale(1.16)">${yuz()}</g>
-      <rect x="-600" y="344" width="1600" height="200" fill="var(--masa)"/><rect x="-600" y="344" width="1600" height="6" fill="#fff2"/>
-      <ellipse cx="86" cy="350" rx="66" ry="6" fill="#0003"/><ellipse cx="246" cy="374" rx="108" ry="8" fill="#0003"/><ellipse cx="368" cy="372" rx="26" ry="5" fill="#0003"/>
-      ${yigin}
-      <path d="M236 330c-24-14-62-16-96-8l-8 46c36-8 78-6 104 6 26-12 68-14 104-6l-8-46c-34-8-72-6-96 8z" fill="#8e2146"/>
-      <path d="M236 326c-22-13-56-15-88-8l-7 42c34-7 71-5 95 6z" fill="#fff"/><path d="M236 326c22-13 56-15 88-8l7 42c-34-7-71-5-95 6z" fill="#f7e2da"/>
-      <path d="M160 328q30-4 58 5M158 338q32-4 60 5M156 348q32-4 62 5M254 333q28-9 58-5M254 343q30-9 60-5M254 353q32-9 62-5" fill="none" stroke="#d8a99c" stroke-width="3" stroke-linecap="round"/>
-      <path d="M150 330q-6-20 10-22t18 16q-4 12-28 6z" fill="${AK}"/><path d="M322 330q6-20-10-22t-18 16q4 12 28 6z" fill="${GOLGE}"/>
-      <path d="M352 322h32c0 14-7 17-7 26 0 8 5 10 5 20h-28c0-10 5-12 5-20 0-9-7-12-7-26z" fill="#fff6"/><path d="M354 330h28c-1 9-6 12-6 18 0 8 4 9 5 18h-26c1-9 5-10 5-18 0-6-5-9-6-18z" fill="#c23a1c"/><path d="M346 368h44l-6 6h-32z" fill="#fff4ee"/><path d="M358 332c0 8 5 11 5 17" fill="none" stroke="#fff9" stroke-width="2.4" stroke-linecap="round"/>
+    const laleler = [KIRMIZI, KIRMIZI, '#e8687a', ...biten.slice(0, YER.length - 3)].map((r, i) => lale(...YER[i], r, 100, i % 2 ? -1 : 1)).reverse().join('');
+    return `<svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Boğaz kıyısında kubbeli bir cami, yelkenli bir gemi ve laleler">
+      <circle cx="206" cy="252" r="120" fill="var(--isik)"/>
+      <path d="M-600 330V300q90-26 180-8t170-10 150 8 100-16 110 12 100 6 110-16 120 10 130-12 170 14 160-6 200 6v44z" fill="var(--tepe)"/>
+      ${minare(104, 214, 318)}${minare(308, 214, 318)}${minare(134, 190, 312)}${minare(278, 190, 312)}
+      <path d="M148 262h116v56H148z" fill="${AK}"/><path d="M226 262h38v56h-38z" fill="${GOLGE}"/>
+      ${kubbe(162, 264, 21)}${kubbe(250, 264, 21)}<path d="M166 240h80v24h-80z" fill="${AK}"/><path d="M220 240h26v24h-26z" fill="${GOLGE}"/>${kubbe(206, 241, 41)}${alem(206, 198)}
+      ${[172, 184, 196, 208, 220, 232].map(x => pencere(x, 247)).join('')}
+      <path d="M114 292h184v28H114z" fill="${AK}"/><path d="M238 292h60v28h-60z" fill="${GOLGE}"/>${[126, 147, 265, 286].map(x => kubbe(x, 293, 10)).join('')}
+      ${[122, 140, 158, 238, 256, 274].map(x => pencere(x, 300, 9, 16)).join('')}<path d="M188 320v-24q18-26 36 0v24z" fill="${GOLGE}"/><path d="M193 320v-21q13-20 26 0v21z" fill="#7a3d3a"/>
+      ${ev(20, 326, 34, 26, '#f0b8a4')}${ev(60, 328, 38, 32, AK)}${ev(-22, 328, 36, 22, AK)}${ev(316, 328, 36, 30, '#f0b8a4')}${ev(358, 327, 34, 24, AK)}${ev(396, 328, 30, 28, '#f0b8a4')}
+      <path d="M-600 324h1600v200H-600z" fill="var(--deniz)"/><path d="M-600 324h1600v6H-600z" fill="#0003"/>
+      <path d="M150 340h112M172 350h70M186 360h42" stroke="var(--isik)" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+      <g class="gemi"><path d="M262 338h50q-4 15-14 15h-24q-10 0-12-15z" fill="#7b2f2b"/><path d="M262 338h50l-1 4h-48z" fill="#ffb9a6"/><path d="M286 300v38" stroke="#4d1d1b" stroke-width="3"/><path d="M289 303q19 10 20 31h-20z" fill="${AK}"/><path d="M283 306q-15 11-17 28h17z" fill="${GOLGE}"/><path d="M286 300l-13-4 13-5z" fill="${KIRMIZI}"/></g>
+      ${laleler}
     </svg>`;
   }
 
-  // Küçük sahne: sonuç ve boş ekranlar için
-  function sahne(hal) {
-    const govde = hal === 'uyku'
-      ? `<ellipse cx="160" cy="168" rx="124" ry="9" fill="#0002"/><path d="M56 166c-10-44 30-74 96-72 70 2 112 28 108 72z" fill="${AK}"/><path d="M196 100c40 8 68 32 64 66h-60c18-20 18-46-4-66z" fill="${GOLGE}"/><path d="M262 164c26-6 30-38 8-50-12-6-22 6-13 15 8 8-1 17-17 17l-40 20z" fill="${KIZIL}"/><g transform="translate(112 118) rotate(-6) scale(.92)">${yuz(hal)}</g><g fill="none" stroke="var(--masa)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M196 66h16l-16 18h16"/><path d="M226 34h20l-20 22h20"/></g>`
-      : `<ellipse cx="160" cy="172" rx="86" ry="8" fill="#0002"/><path class="kuyruk" d="M204 168c40 0 58-28 48-58-8-20-26-18-26-4 0 12 12 14 12 28 0 12-14 16-34 16z" fill="${KIZIL}"/><path d="M106 172c-8-50 12-82 54-82s62 32 54 82z" fill="${AK}"/><path d="M184 96c24 12 36 38 30 76h-36c12-22 14-52 6-76z" fill="${GOLGE}"/>
-        ${hal === 'mutlu' ? `<path d="M112 124C92 116 78 96 80 78c2-10 18-10 20 0 2 14 10 24 24 30z" fill="${AK}"/><path d="M208 124c20-8 34-28 32-46-2-10-18-10-20 0-2 14-10 24-24 30z" fill="${GOLGE}"/>` : ''}
-        <g transform="translate(160 78)">${yuz(hal)}</g><path d="M124 172q0-14 15-14t15 14zM166 172q0-14 15-14t15 14z" fill="#fff"/>`;
-    return `<svg viewBox="0 0 320 184" aria-hidden="true">${govde}</svg>`;
-  }
-
-  const kafa = hal => `<svg viewBox="-72 -74 144 126" aria-hidden="true">${yuz(hal)}</svg>`;
+  // Sonuç ekranı: İznik vazosunda laleler
+  const sahne = hal => `<svg viewBox="0 0 320 184" aria-hidden="true"><ellipse cx="160" cy="174" rx="70" ry="7" fill="#0003"/>
+    ${(hal === 'mutlu' ? [[92, 78, .72, -1], [228, 78, .72, 1], [124, 62, .85, -1], [196, 62, .85, 1]] : [[122, 74, .75, -1], [198, 74, .75, 1]]).map(([x, y, s, yon], i) => `<path d="M160 112Q${(x + 160) / 2} 100 ${x} ${y}" fill="none" stroke="#3f9a68" stroke-width="4"/><g transform="rotate(${(x - 160) * .28} ${x} ${y})">${lale(x, y, s, i > 1 || hal !== 'mutlu' ? '#e8687a' : '#f08a72', 0, yon)}</g>`).join('')}${lale(160, 60, 1, KIRMIZI, 52)}
+    <path d="M142 104h36l-5 14c22 8 28 22 22 36-4 9-12 14-18 18h-34c-6-4-14-9-18-18-6-14 0-28 22-36z" fill="#fff7f2"/><path d="M164 104h14l-5 14c22 8 28 22 22 36-4 9-12 14-18 18h-13c14-18 14-40 0-54z" fill="#eccfc6"/>
+    <path d="M140 104h40" stroke="#17727a" stroke-width="5" stroke-linecap="round"/><path d="M144 172h32" stroke="#17727a" stroke-width="5" stroke-linecap="round"/><path d="M128 146q32 14 64 0" fill="none" stroke="#17727a" stroke-width="3"/><path d="M160 124q9 8 0 20-9-12 0-20zM138 132q9 2 8 11-9-1-8-11zM182 132q-9 2-8 11 9-1 8-11z" fill="${KIRMIZI}"/></svg>`;
 
   // Konu nesneleri: 96 x 96, renkli zemin üstünde durur
   const N = {
@@ -81,5 +64,5 @@ const CIZIM = (() => {
   };
   const nesne = k => `<svg class="nesne" viewBox="0 0 96 96" aria-hidden="true">${N[k]}</svg>`;
   const RENK = { a: '#a3512a', b: '#b03a2e', c: '#1f6b5c', d: '#a8407a', e: '#b4551f', f: '#9c3a46', g: '#5b7a48', h: '#54629a', i: '#17727a', j: '#b2293d', k: '#8a4524', l: '#2c7a58', m: '#6f5a3e', n: '#3f7d3a', o: '#b2456a', p: '#2a6a8c', q: '#7a3b5e', r: '#4b6a6a', s: '#8a5a9a', t: '#a8483a' };
-  return { kapak, sahne, kafa, nesne, RENK };
+  return { kapak, sahne, nesne, lale, RENK };
 })();
