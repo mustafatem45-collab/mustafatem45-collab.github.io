@@ -162,6 +162,7 @@ h1:focus,h2:focus{outline:none}
 input[type=search]{width:100%;min-height:52px;font-size:17px;padding:10px 14px;border-radius:16px;border:2px solid var(--line);background:var(--card);-webkit-appearance:none;appearance:none}
 .bulunan{background:var(--card);border-radius:18px;padding:14px 16px;display:grid;gap:5px;border-left:8px solid var(--r)}.bulunan b{font-weight:900}
 
+.konu.buyuk>b{font-size:23px}.konu.buyuk{min-height:172px}.konu.buyuk .nesne{bottom:16px}.konu.buyuk .not2{margin-top:auto;font-size:16px;max-width:calc(100% - 76px)}
 /* Ders seçimi */
 .dersler{display:flex;flex-wrap:wrap;gap:8px}
 .dersler button{flex:1 1 auto;min-height:44px;border:2px solid var(--line);border-radius:14px;background:none;font-weight:800;font-size:15px;padding:6px 11px}
@@ -178,14 +179,14 @@ dialog{border:0;border-radius:26px;padding:22px;max-width:360px;width:calc(100% 
 dialog::backdrop{background:#1c0a18a6}dialog>div{display:grid;gap:14px}
 
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:2px solid var(--line);padding:5px env(safe-area-inset-right,0px) calc(4px + env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px);z-index:2}
-nav>div{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+nav>div{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 nav button{border:0;background:none;min-height:56px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px;font-weight:800;color:var(--soft);padding:0}
 nav button[aria-current=page]{color:var(--bag)}
 nav svg{width:28px;height:28px;fill:currentColor}
 [hidden]{display:none!important}
 @media(min-width:600px){.konular{grid-template-columns:repeat(3,minmax(0,1fr))}.kbas h1{font-size:42px}}
 @media(max-width:365px){.konu{padding:13px 12px 13px}.konu>b{font-size:15.5px}.konu.genis>b{font-size:19px}.sayi .nesne{display:none}}
-@media(max-width:350px){.konu>b{font-size:14px}.kbas h1{font-size:28px}nav button{letter-spacing:-.02em}.iki{font-size:14px;padding:10px 6px}.kart.acildi .on strong{font-size:18.5px}.kart .arka{font-size:18px}.kart .on,.kart .arka{padding:18px;overflow-wrap:anywhere;hyphens:auto}.dersler button{font-size:14px;padding:6px 9px}}
+@media(max-width:350px){.konu>b{font-size:14px}.konu.buyuk>b{font-size:20px}.kbas h1{font-size:28px}nav button{letter-spacing:-.02em}.iki{font-size:14px;padding:10px 6px}.kart.acildi .on strong{font-size:18.5px}.kart .arka{font-size:18px}.kart .on,.kart .arka{padding:18px;overflow-wrap:anywhere;hyphens:auto}.dersler button{font-size:14px;padding:6px 9px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>

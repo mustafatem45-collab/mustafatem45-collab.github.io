@@ -1,4 +1,4 @@
-// Tarih, coğrafya ve toplum soruları. Kimlik sıradan gelir (aq1, aq2 ...): sırayı değiştirme, yenisini konunun sonuna ekle.
+// Tarih soruları. Kimlik sıradan gelir (aq1, aq2 ...): sırayı değiştirme, yenisini konunun sonuna ekle.
 // Soru: [soru, [doğru, yanlış, yanlış, yanlış, yanlış], açıklama]  Şıklar ekranda karıştırılır.
 const ALANSORU = {
 a: [
@@ -108,69 +108,5 @@ l: [
   ['Türkiye II. Dünya Savaşı’nda nasıl bir politika izledi?', ['Savaş dışında kalmaya çalıştı', 'Başından beri Almanya’nın yanında savaştı', 'Başından beri SSCB’nin yanında savaştı', 'Japonya ile ittifak kurdu', 'İtalya’ya asker gönderdi'], '1945 başında Almanya ve Japonya’ya savaş ilan etti ama çatışmaya girmedi, BM’nin kurucu üyesi oldu.'],
   ['Bağlantısızlar Hareketi’nin temelinin atıldığı 1955 konferansı hangisidir?', ['Bandung', 'Yalta', 'Potsdam', 'Helsinki', 'Tahran'], 'İki bloktan uzak durmak isteyen ülkeler bir araya geldi. İlk zirve 1961’de Belgrad’dadır.'],
   ['Avrupa Birliği adını getiren antlaşma hangisidir?', ['Maastricht', 'Roma', 'Versay', 'Dayton', 'Brüksel'], '1992’de imzalandı. 1957 Roma Antlaşması Avrupa Ekonomik Topluluğunu kurdu.']
-],
-m: [
-  ['Gaz patlamasıyla oluşan geniş ve sığ volkanik çukura ne denir?', ['Maar', 'Kaldera', 'Polye', 'Sirk', 'Obruk'], 'Kaldera volkanın çökmesiyle oluşur. Polye ve obruk karstik, sirk buzul şeklidir.'],
-  ['Aşağıdakilerden hangisi birikim şeklidir?', ['Traverten', 'Peneplen', 'Tafoni', 'Kanyon', 'Falez'], 'Traverten kirecin çökelmesiyle birikir. Diğerleri aşınımla oluşur.'],
-  ['İzohipslerin sık geçtiği bir yer hakkında ne söylenebilir?', ['Eğimin fazla olduğu', 'Geniş bir ova olduğu', 'Deniz seviyesinde olduğu', 'Karstik olduğu', 'Nüfusun yoğun olduğu'], 'Eş yükselti eğrileri dik yerlerde sıklaşır, düz yerlerde seyrekleşir.'],
-  ['Akdeniz ikliminde kireç taşının çözünmesiyle oluşan kırmızı toprak hangisidir?', ['Terra rossa', 'Çernozyom', 'Podzol', 'Sierozem', 'Vertisol'], 'Kırmızı rengi demir oksit verir. Çernozyom kara, podzol açık renklidir.'],
-  ['Bazalt, andezit ve obsidyenin ortak özelliği nedir?', ['Volkanik kayaç olmaları', 'Organik tortul olmaları', 'Başkalaşım kayacı olmaları', 'Derinlik kayacı olmaları', 'Kimyasal tortul olmaları'], 'Lavın yeryüzünde soğumasıyla oluşurlar. Granit ve gabro ise derinde soğur.'],
-  ['Kırıklı yapıda, faylar boyunca çöken alana ne ad verilir?', ['Graben', 'Horst', 'Antiklinal', 'Mesa', 'Kuesta'], 'Yükselen bloğa horst denir. Ege’deki ovaların çoğu grabendir.']
-],
-n: [
-  ['Ege kıyılarında deniz etkisinin iç kesimlere kadar sokulmasının nedeni nedir?', ['Dağların denize dik uzanması', 'Dağların denize paralel uzanması', 'Yükseltinin fazla olması', 'Akarsuların kısa olması', 'Karstik arazinin yaygın olması'], 'Akdeniz ve Karadeniz’de dağlar kıyıya paraleldir, bu yüzden deniz etkisi kıyıda kalır.'],
-  ['Aşağıdaki göllerden hangisi volkanik kökenlidir?', ['Nemrut', 'Tuz', 'Tortum', 'Mogan', 'Eymir'], 'Nemrut, volkanın çökmesiyle oluşan kalderada yer alır. Tuz tektonik, Tortum heyelan set, Mogan ve Eymir alüvyal settir.'],
-  ['Kışın Türkiye’ye soğuk ve kuru hava getiren basınç merkezi hangisidir?', ['Sibirya', 'Basra', 'Azor', 'İzlanda', 'Ekvator'], 'Basra yazın sıcak ve kuru hava getirir. İzlanda kışların ılık ve yağışlı geçmesine yol açar.'],
-  ['Suları kapalı havzada kalan, Hazar’a dökülen akarsu hangisidir?', ['Aras', 'Fırat', 'Çoruh', 'Kızılırmak', 'Göksu'], 'Hazar dış denizlere bağlı değildir. Fırat Basra Körfezi’ne, Çoruh Karadeniz’e dökülür.'],
-  ['Türkiye’de karstik şekiller en çok nerede görülür?', ['Toroslar ve Göller Yöresi', 'Erzurum-Kars Platosu', 'Ergene Havzası', 'Doğu Karadeniz kıyısı', 'Çukurova'], 'Kireç taşının yaygın olduğu yerlerdir. Obruk, polye, dolin ve mağaralar oluşur.'],
-  ['Aşağıdakilerden hangisi Türkiye’nin matematik konumuyla ilgilidir?', ['36-42 kuzey enlemleri arasında olması', 'Üç tarafının denizlerle çevrili olması', 'Ortalama yükseltisinin fazla olması', 'Boğazlara sahip olması', 'Orta Doğu ülkelerine komşu olması'], 'Enlem ve boylam matematik konumdur. Diğerleri özel konumla ilgilidir.']
-],
-o: [
-  ['Doğu Karadeniz kıyısında buğday yerine mısır yetiştirilmesinin temel nedeni nedir?', ['Yazların yağışlı geçmesi', 'Kışların çok soğuk olması', 'Toprağın tuzlu olması', 'Yükseltinin düşük olması', 'Sulama yapılamaması'], 'Buğday olgunlaşırken kuraklık ister. Mısır ise bol neme uygundur.'],
-  ['Bigadiç, Emet ve Kırka hangi madenle bilinir?', ['Bor', 'Krom', 'Demir', 'Bakır', 'Volfram'], 'Balıkesir, Kütahya ve Eskişehir’dedir. Türkiye bor rezervinde dünyada ilk sıradadır.'],
-  ['Türkiye’de nüfus artış hızının 1940-1945 arasında çok düşmesinin nedeni nedir?', ['II. Dünya Savaşı koşulları', 'Yurt dışına işçi göçü', 'Sanayileşme', 'Aile planlaması', 'Mübadele'], 'Erkekler askere alındı, evlilik ve doğumlar azaldı.'],
-  ['Doğu Karadeniz’de kırsal yerleşmelerin dağınık olmasının nedeni nedir?', ['Engebe ve suyun bol olması', 'Kuraklık', 'Geniş düz ovalar', 'Su kaynaklarının az olması', 'Toplu tarım yapılması'], 'Suyun kıt olduğu İç Anadolu ve Güneydoğu’da ise evler toplanır.'],
-  ['Aşağıdakilerden hangisi göçte çekici bir nedendir?', ['Kentteki iş ve eğitim olanakları', 'Toprağın miras yoluyla küçülmesi', 'Kırsalda işsizlik', 'Kan davası', 'Kuraklık'], 'Çekici nedenler gidilen yerin, itici nedenler bırakılan yerin özelliğidir.'],
-  ['Denizli Kızıldere hangi enerji kaynağıyla öne çıkar?', ['Jeotermal', 'Nükleer', 'Taş kömürü', 'Petrol', 'Dalga'], 'Yer altındaki sıcak su ve buhardan yararlanılır. Kırıklı arazilerde bulunur.']
-],
-p: [
-  ['Kalpgâh’a hâkim olanın dünyaya hâkim olacağını savunan düşünür kimdir?', ['Mackinder', 'Mahan', 'Spykman', 'Huntington', 'Fukuyama'], 'Kara Hâkimiyet Teorisi’dir. Mahan denizlere, Spykman kenar kuşağa önem verir.'],
-  ['Kazakistan’ın petrolünü boru hatlarıyla taşımak zorunda olmasının nedeni nedir?', ['Açık denize kıyısının olmaması', 'Nüfusunun çok yoğun olması', 'Dağlık bir ada ülkesi olması', 'Petrolünün çok az olması', 'OPEC üyesi olması'], 'Hazar kapalı bir havzadır, açık denizlere doğal bağlantısı yoktur.'],
-  ['Sulak alanların korunmasıyla ilgili sözleşme hangisidir?', ['Ramsar', 'Montreal', 'Kyoto', 'Paris', 'Maastricht'], 'Montreal ozon tabakası, Kyoto ve Paris iklim ile ilgilidir.'],
-  ['Tabanı geniş, üçgen biçimli bir nüfus piramidi neyi gösterir?', ['Doğum oranının yüksek olduğunu', 'Nüfusun yaşlandığını', 'Doğumların hızla azaldığını', 'Yaşlı nüfusun çok olduğunu', 'Ülkenin çok gelişmiş olduğunu'], 'Geniş taban genç nüfusun fazlalığını anlatır, genellikle az gelişmiş ülkelerde görülür.'],
-  ['Doğal nüfus artışı nasıl hesaplanır?', ['Doğumlardan ölümler çıkarılarak', 'Doğumlarla göçler toplanarak', 'Göç alan nüfustan göç veren çıkarılarak', 'Nüfus yüz ölçümüne bölünerek', 'Ölümlerle göçler toplanarak'], 'Göç hesaba katılmaz. Nüfusun yüz ölçümüne bölünmesi yoğunluğu verir.'],
-  ['Aşağıdaki ülkelerin hangisinde deprem riski en düşüktür?', ['Brezilya', 'Japonya', 'Endonezya', 'İtalya', 'Türkiye'], 'Brezilya levha ortasında kalır. Diğerleri levha sınırlarındadır.']
-],
-q: [
-  ['Cumhurbaşkanı bir kanunu yayımlamak ya da geri göndermek için kaç güne sahiptir?', ['15', '7', '10', '30', '45'], 'Geri gönderilen kanunu Meclis en az 301 oyla aynen kabul ederse Cumhurbaşkanı yayımlar.'],
-  ['Anayasa değişikliği teklifi 370 oyla kabul edilir ve Cumhurbaşkanı geri göndermezse ne olur?', ['Halk oylamasına sunulur', 'Doğrudan yürürlüğe girer', 'Teklif reddedilmiş sayılır', 'Anayasa Mahkemesine onaya gider', 'Yeni seçime gidilir'], '360-399 arasındaki oyda halk oylaması zorunludur. 400 ve üzerinde Cumhurbaşkanı isterse sunar.'],
-  ['Anayasa Mahkemesi üyelerinin görev süresi kaç yıldır?', ['12', '4', '5', '7', '9'], 'Mahkeme 15 üyeden oluşur. Üyeler iki kez seçilemez.'],
-  ['Olağanüstü hâl ilk ilanında en çok ne kadar süreyle ilan edilebilir?', ['6 ay', '2 ay', '4 ay', '9 ay', '1 yıl'], 'Kararı Cumhurbaşkanı verir ve aynı gün Meclise sunulur. Uzatmalarda sınır her seferinde 4 aydır.'],
-  ['Mutlak butlanla ilgili hangisi doğrudur?', ['Hâkim kendiliğinden dikkate alır', 'Yalnız taraflardan biri ileri sürebilir', 'Bir yıl içinde ileri sürülmezse düşer', 'İşlemi zamanla geçerli yapar', 'Yalnız ceza hukukunda görülür'], 'Emredici kurala aykırı işlem baştan geçersizdir. Herkes ileri sürebilir ve süreye bağlı değildir.'],
-  ['Bir milletvekili bakan olarak atanırsa ne olur?', ['Milletvekilliği sona erer', 'İki görevi birlikte yürütür', 'Meclis başkanı olur', 'Ara seçim yapılana kadar oy kullanır', 'Partisinden ayrılması yeterli olur'], 'Bakanlar Meclis dışındadır ve Cumhurbaşkanına karşı sorumludur.']
-],
-r: [
-  ['Kuvvetler ayrılığını Kanunların Ruhu adlı eserinde sistemleştiren düşünür kimdir?', ['Montesquieu', 'Rousseau', 'Hobbes', 'Bodin', 'Marx'], 'Amaç gücün gücü durdurmasıdır. Bodin egemenlik, Rousseau genel irade kavramıyla bilinir.'],
-  ['Konfederasyonu federasyondan ayıran özellik hangisidir?', ['Üyelerin bağımsızlığını koruması', 'Ortak bir anayasayla kurulması', 'Tek bir vatandaşlığın olması', 'Üyelerin ayrılamaması', 'Üyelerin dışarıda temsil edilememesi'], 'Konfederasyon antlaşmayla kurulur, üyeler ayrılabilir. Federasyon anayasaya dayanır.'],
-  ['Weber’e göre bürokrasi hangi otorite türüne dayanır?', ['Yasal-ussal', 'Karizmatik', 'Geleneksel', 'Ataerkil', 'Dinî'], 'Yazılı kurallar, hiyerarşi ve uzmanlık öne çıkar. Karizmatik otorite kişinin olağanüstü sayılan özelliklerine dayanır.'],
-  ['Türkiye’den AİHM’ye bireysel başvuru yapmadan önce ne yapılmalıdır?', ['İç hukuk yolları tüketilmeli', 'Meclisten izin alınmalı', 'Avrupa Birliğine başvurulmalı', 'Cumhurbaşkanından onay alınmalı', 'Uluslararası Adalet Divanına gidilmeli'], 'Anayasa Mahkemesine bireysel başvuru da bu yollardandır. Sonra 4 ay içinde AİHM’ye başvurulur.'],
-  ['Çevre hakkı ve barış hakkı hangi hak kuşağındandır?', ['Dayanışma hakları', 'Kişisel haklar', 'Siyasi haklar', 'Sosyal haklar', 'Ekonomik haklar'], 'Üçüncü kuşaktır. Birinci kuşak kişisel ve siyasi, ikinci kuşak sosyal ve ekonomik haklardır.'],
-  ['Gramsci’nin, egemen sınıfın üstünlüğünü rızaya dayandırarak açıkladığı kavram hangisidir?', ['Hegemonya', 'Egemenlik', 'Anomi', 'Leviathan', 'Genel irade'], 'Üstünlük yalnız zorla değil eğitim, medya ve din yoluyla kabul ettirilir.']
-],
-s: [
-  ['Yurt dışına yeni taşınan birinin oradaki yaşama uyumda yaşadığı sıkıntıya ne denir?', ['Kültür şoku', 'Kültürel gecikme', 'Kültürlenme', 'Kültürel yayılma', 'Asimilasyon'], 'Kültürel gecikme, maddi olmayan kültürün teknolojinin gerisinde kalmasıdır.'],
-  ['Durkheim’da toplumsal kuralların zayıflamasıyla ortaya çıkan kuralsızlık durumu hangisidir?', ['Anomi', 'Hegemonya', 'Yabancılaşma', 'İdeal tip', 'Statü'], 'İdeal tip Weber’in, yabancılaşma Marx’ın kavramıdır.'],
-  ['Bilgi felsefesi hangi adla da anılır?', ['Epistemoloji', 'Ontoloji', 'Aksiyoloji', 'Estetik', 'Etik'], 'Ontoloji varlığı, aksiyoloji değeri, estetik güzeli inceler.'],
-  ['Bir malın yalnız kendi fiyatı değişirse talep eğrisinde ne olur?', ['Eğri üzerinde hareket edilir', 'Eğri sağa kayar', 'Eğri sola kayar', 'Eğri yatay hâle gelir', 'Eğri ortadan kalkar'], 'Eğriyi gelir, zevkler ve başka malların fiyatı gibi etkenler kaydırır.'],
-  ['Güzel görünen birinin zeki ve dürüst olduğunu da düşünmek hangi kavramla açıklanır?', ['Hale etkisi', 'Seyirci etkisi', 'Bilişsel çelişki', 'Temel yükleme hatası', 'İç grup yanlılığı'], 'Tek bir olumlu özellik kişinin diğer özellikleri hakkındaki yargıyı etkiler.'],
-  ['Her arz kendi talebini yaratır görüşü kime aittir?', ['Jean Baptiste Say', 'John Maynard Keynes', 'Adam Smith', 'Karl Marx', 'David Easton'], 'Keynes ise toplam talebin yetersiz kalabileceğini ve devletin müdahale etmesi gerektiğini savunur.']
-],
-t: [
-  ['Öğrencilerin ilgi ve yeteneklerine göre programlara yönlendirilmesi hangi temel ilkeyle ilgilidir?', ['Yöneltme', 'Süreklilik', 'Planlılık', 'Laiklik', 'Karma eğitim'], '1739 sayılı kanundaki ilkelerdendir. Rehberlik ve nesnel ölçmeden yararlanılır.'],
-  ['Maddi durumu yetersiz başarılı öğrencilere burs ve yatılılık sağlanması hangi ilkenin gereğidir?', ['Fırsat ve imkân eşitliği', 'Genellik ve eşitlik', 'Bilimsellik', 'Her yerde eğitim', 'Planlılık'], 'Genellik ve eşitlik okulların herkese açık olmasını, fırsat ve imkân eşitliği ise desteklenmeyi anlatır.'],
-  ['Okul öncesi eğitim için hangisi doğrudur?', ['İsteğe bağlıdır', 'Bir yılı zorunludur', 'Yaygın eğitim içindedir', 'İlköğretimin parçasıdır', 'Yalnız özel okullarda verilir'], '1739 sayılı kanuna göre mecburi ilköğretim çağına gelmemiş çocukları kapsar ve örgün eğitim içindedir.'],
-  ['Türk millî eğitim sisteminin iki ana bölümü hangileridir?', ['Örgün ve yaygın eğitim', 'Genel ve mesleki eğitim', 'Resmî ve özel eğitim', 'İlköğretim ve ortaöğretim', 'Zorunlu ve isteğe bağlı eğitim'], 'Örgün eğitim okul öncesinden yükseköğretime kadar olan kademeleri kapsar.'],
-  ['2024 tarihli Öğretmenlik Mesleği Kanunu’nun numarası kaçtır?', ['7528', '1739', '222', '657', '7354'], '7354 sayılı kanunun yerini aldı. 1739 Millî Eğitim Temel Kanunu, 657 Devlet Memurları Kanunu’dur.'],
-  ['Okul-aile birliğiyle ilgili hangisi doğrudur?', ['Veli bağışa zorlanamaz', 'Bağış kabul edemez', 'Kantin işletemez', 'Öğretmen atayabilir', 'Ders programını belirler'], 'Birlik ayni ve nakdi bağış kabul edebilir, kantin gibi yerleri işletebilir ama veliyi zorlayamaz.']
 ]
 };
