@@ -426,6 +426,9 @@ document.addEventListener('click', o => {
 /* ---------- Açılış ---------- */
 S = yerelOku(); kaydet();
 if (S.run.ids && S.run.bit && Date.now() >= S.run.bit) denemeBitir(); else ciz();
+// Karşılama ekranı: her açılışta çıkar, süreli deneme işlerken çıkmaz
+const selamKapat = hemen => { $('#app').inert = $('#menu').inert = false; $('#selam').classList.add('git'); setTimeout(() => $('#selam') && $('#selam').remove(), hemen ? 0 : 400); };
+if (S.run.ids && S.run.bit) selamKapat(1); else { $('#selam').addEventListener('click', () => selamKapat()); $('#selam-e').focus({ preventScroll: true }); }
 // Uygulama ertesi gün arka plandan dönerse ana ekran tazelensin
 document.addEventListener('visibilitychange', () => { if (!document.hidden && gorunum.ad === 'bugun') ciz(); });
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
