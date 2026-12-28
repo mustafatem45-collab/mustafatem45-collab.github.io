@@ -3,19 +3,28 @@
 const $ = (s, k = document) => k.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const app = $('#app'), menu = $('#menu');
-// Site sürümünde (site_yap.py üretir) hesap yoktur, ilerleme yalnız telefonda durur.
-const SITE = !!window.SITE, SIMGEDEN = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const { RENK, nesne } = CIZIM, SIMGEDEN = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 
 /* ---------- İçerik dizinleri ---------- */
+// Tarih, coğrafya ve toplum konuları da eğitim konularıyla aynı düzene girer (alan: 1). Bunlarda ilerleme karta göre sayılır.
+KONULAR.forEach(k => UNITELER.push({ id: k.id, ad: k.ad, alan: 1, ozet: [], soru: ALANSORU[k.id].map((s, n) => [k.id + 'q' + (n + 1), ...s]), kart: k.kart.map(([on, arka, e, yil], n) => [k.id + (n + 1), on, arka, e, yil]) }));
 const SORU = {}, KART = {}, UNITE = {};
 UNITELER.forEach(u => {
   UNITE[u.id] = u;
   u.soru.forEach(([id, q, o, e]) => SORU[id] = { id, q, o, e, u: u.id });
-  u.kart.forEach(([id, on, arka, e]) => KART[id] = { id, on, arka, e, u: u.id });
+  u.kart.forEach(([id, on, arka, e, yil]) => KART[id] = { id, on, arka, e, yil, u: u.id });
 });
 // Hangisi: karıştırılan kavram çiftleri, her örnek ayrı bir kart
 const HANGI = {}, HKONU = {};
 HANGISI.forEach(([p, u, a, b, fark, ornek]) => ornek.forEach(([q, c, e], n) => { const id = p + '-' + n; HANGI[id] = { id, p, u, ad: [a, b], fark, q, c, e }; (HKONU[u] = HKONU[u] || []).push(id); }));
+
+// Ders seçimi: ana ekran, konular ve kartlar yalnız seçilen dersi gösterir. Boşsa hepsi.
+const DERSLER = { tarih: ['Tarih', 'abcdefghijkl'], cografya: ['Coğrafya', 'mnop'], toplum: ['Vatandaşlık', 'qrst'], egitim: ['Eğitim', ''] };
+Object.entries(DERSLER).forEach(([d, x]) => UNITELER.forEach(u => { if (u.alan ? x[1].includes(u.id) : d === 'egitim') u.ders = d; }));
+const DERSADI = { tarih: 'Tarih', cografya: 'Coğrafya', toplum: 'Vatandaşlık ve toplum', egitim: 'Eğitim bilimleri' };
+let DERS = ''; try { DERS = localStorage.getItem('ders-secimi') || ''; } catch (e) {} if (!DERSLER[DERS]) DERS = '';
+const dersli = u => !DERS || UNITE[u].ders === DERS;
+const dersSec = () => `<div class="dersler" role="group" aria-label="Ders seç">${[['', ['Hepsi']], ...Object.entries(DERSLER)].map(([d, x]) => `<button id="ders-${d || 'hepsi'}" data-ders="${d}" aria-pressed="${d === DERS}">${x[0]}</button>`).join('')}</div>`;
 
 /* ---------- Tarih ---------- */
 const gunNo = (t = Date.now()) => Math.floor((t - new Date(t).getTimezoneOffset() * 6e4) / 864e5);
@@ -74,49 +83,13 @@ function tazele(g, sil) {
   g.sil = sil; return g;
 }
 
-let bulut = null, bulutDurum = 'bekliyor', yaziyor = false, kirli = false, zaman = 0;
-const yerelOku = () => { try { return temizle(JSON.parse(localStorage.getItem(ANAHTAR))); } catch (e) { return YENI(); } };
-function kaydet() {
-  try { localStorage.setItem(ANAHTAR, JSON.stringify(S)); } catch (e) {}
-  kirli = true; clearTimeout(zaman); zaman = setTimeout(buluta, 700);
-}
-async function buluta() {
-  if (!bulut || yaziyor || !kirli) return;
-  yaziyor = true; kirli = false;
-  try { await bulut.set({ j: JSON.stringify(S), t: Date.now() }); durum('tamam'); }
-  catch (e) { kirli = true; durum('hata'); clearTimeout(zaman); zaman = setTimeout(buluta, 15000); }
-  yaziyor = false;
-  if (kirli && bulutDurum === 'tamam') buluta();
-}
-function durum(d) { if (bulutDurum === d) return; bulutDurum = d; if (gorunum.ad === 'bugun' || gorunum.ad === 'ayarlar') { const n = $('#durum'); if (n) n.innerHTML = durumHtml(); } }
-const durumHtml = () => ({
-  tamam: '',
-  bekliyor: '',
-  yerel: SIMGEDEN || navigator.standalone === undefined ? '' : `<div class="not"><h3>Önce ana ekrana ekle</h3><p>Safari’de Paylaş düğmesine, sonra Ana Ekrana Ekle’ye bas ve hep o simgeden aç. Burada çözdüklerin simgeye geçmez.</p></div>`,
-  yok: `<div class="not"><h3>İlerlemen kalıcı kaydedilmiyor</h3><p>Uygulamayı kapatınca silinebilir. Paylaşılan linki kendi Claude hesabınla açman ve sana Düzenleyici izni verilmiş olması gerekiyor. O zamana kadar Ayarlar bölümünden yedek kodu alabilirsin.</p></div>`,
-  hata: `<div class="not"><h3>Son değişiklikler kaydedilemedi</h3><p>İnternet bağlantını kontrol et, birazdan yeniden denenecek. Sürerse sana Düzenleyici izni verildiğinden emin ol.</p></div>`
-}[bulutDurum]);
-async function baglan() {
-  if (SITE) { durum('yerel'); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); return; }
-  const sinir = setTimeout(() => { if (!bulut) durum('yok'); }, 12000);
-  try {
-    if (!window.claude || !claude.use) throw 0;
-    const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
-    const id = db && user && await user.id();
-    if (!id) throw 0;
-    const belge = db.doc('data/users/' + id + '/ilerleme');
-    const ilk = await belge.get();
-    if (ilk.metadata && ilk.metadata.fromCache) await new Promise((tamam, hata) => {
-      const birak = belge.onSnapshot(s => { if (!s.metadata || !s.metadata.fromCache) { al(s); tamam(); setTimeout(() => birak && birak(), 0); } }, hata);
-    }); else al(ilk);
-    bulut = belge; clearTimeout(sinir); bulutDurum = 'bagli';
-    kaydet(); clearTimeout(zaman); await buluta();
-    if (!['soru', 'kartlar', 'oyun'].includes(gorunum.ad)) ciz();
-  } catch (e) { clearTimeout(sinir); durum('yok'); }
-  function al(s) { if (s.exists) { let g; try { g = temizle(JSON.parse(s.data().j)); } catch (e) { return; } S = birlestir(S, g); } }
-}
-addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(zaman); buluta(); } });
-addEventListener('online', buluta);
+let kayitHata = false;
+const oku = a => { try { return temizle(JSON.parse(localStorage.getItem(a))); } catch (e) { return YENI(); } };
+// Eski Sosyal kartlar uygulamasının kaydı (oabt-tarih-v1) da aynı kart biçimindedir, açılışta içeri alınır.
+const yerelOku = () => birlestir(oku(ANAHTAR), oku('oabt-tarih-v1'));
+function kaydet() { try { localStorage.setItem(ANAHTAR, JSON.stringify(S)); kayitHata = false; } catch (e) { kayitHata = true; } }
+const durumHtml = () => kayitHata ? '<div class="not"><h3>İlerlemen kaydedilemiyor</h3><p>Gizli sekmede olabilirsin. Linki normal sekmede aç.</p></div>'
+  : SIMGEDEN || navigator.standalone === undefined ? '' : '<div class="not"><h3>Önce ana ekrana ekle</h3><p>Safari’de Paylaş düğmesine, sonra Ana Ekrana Ekle’ye bas ve hep o simgeden aç. Burada çözdüklerin simgeye geçmez.</p></div>';
 
 /* ---------- Çalışma mantığı ---------- */
 const karistir = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -130,11 +103,16 @@ function sonucYaz(id, dogru) {
 const yanlislar = () => Object.keys(S.w).filter(k => S.w[k][0] > 0).sort((a, b) => S.w[b][1] - S.w[a][1]);
 const dogruSay = ids => ids.filter(i => S.q[i] && S.q[i][2]).length;
 const unSoru = u => u.soru.map(s => s[0]);
-const TUM = Object.keys(SORU);
+const TUM = Object.keys(SORU), KARTLAR = Object.keys(KART), CIKAN = KARTLAR.filter(i => KART[i].yil);
+const bilinen = ids => ids.filter(i => S.c[i] && S.c[i][0] > 1).length;
+const zor = () => KARTLAR.filter(i => S.c[i] && S.c[i][0] < 2 && dersli(KART[i].u));
+// Konunun ilerlemesi [bilinen, toplam]: eğitimde soru, diğer derslerde kart
+const ilerle = u => u.alan ? [bilinen(u.kart.map(k => k[0])), u.kart.length] : [dogruSay(unSoru(u)), u.soru.length];
 
 const DENEME = {
-  tam: { ad: 'Tam deneme', sn: 41 * 60, n: 30, not: '30 soru, 41 dakika. Bütün konulardan karışık.' },
-  kisa: { ad: 'Kısa deneme', sn: 20 * 60, n: 15, not: '15 soru, 20 dakika.' }
+  tam: { ad: 'Eğitim denemesi', sn: 41 * 60, n: 30, not: '30 soru, 41 dakika. Eğitim bilimleri konularından karışık.', renk: '#b8294f' },
+  kisa: { ad: 'Kısa eğitim denemesi', sn: 20 * 60, n: 15, not: '15 soru, 20 dakika.', renk: '#74489b' },
+  alan: { ad: 'Alan denemesi', sn: 45 * 60, n: 30, not: '30 soru, 45 dakika. Tarih, coğrafya ve vatandaşlıktan karışık.', renk: '#17727a', alan: 1 }
 };
 // Üniteler arasında dengeli, az çözülmüş soruları öne alan seçim
 function sec(ids, n) {
@@ -151,9 +129,9 @@ function basla(tur, ids, u = '') {
   kaydet(); git('soru');
 }
 function gunlukSet() {
-  const y = karistir(yanlislar()).slice(0, 3), bilinmeyen = TUM.filter(i => !y.includes(i) && !(S.q[i] && S.q[i][2]));
+  const T = TUM.filter(i => dersli(SORU[i].u)), y = karistir(yanlislar().filter(i => T.includes(i))).slice(0, 3), bilinmeyen = T.filter(i => !y.includes(i) && !(S.q[i] && S.q[i][2]));
   const yeni = sec(bilinmeyen, 10 - y.length);
-  yeni.push(...sec(TUM.filter(i => !y.includes(i) && !yeni.includes(i)), 10 - y.length - yeni.length));
+  yeni.push(...sec(T.filter(i => !y.includes(i) && !yeni.includes(i)), 10 - y.length - yeni.length));
   return karistir([...y, ...yeni]);
 }
 const puanla = m => {
@@ -170,12 +148,15 @@ function denemeBitir() {
 const yarim = () => S.run.ids && !(S.run.bit === 0 && S.run.ids.every(i => i in S.run.c));
 
 const ARALIK = [0, 1, 3, 7, 16, 35, 60];
+const GUNLUK_YENI = 20;
 function kartSirasi(u) {
-  const g = gunNo(), hepsi = Object.values(KART).filter(k => !u || k.u === u);
-  const eski = hepsi.filter(k => S.c[k.id] && S.c[k.id][1] <= g).map(k => k.id);
-  const yeniBugun = Object.values(S.c).filter(c => c[3] === g).length;
-  const yeni = hepsi.filter(k => !S.c[k.id]).map(k => k.id);
-  return [...karistir(eski), ...(u ? yeni : karistir(yeni).slice(0, Math.max(0, 10 - yeniBugun)))];
+  const g = gunNo(), hepsi = KARTLAR.filter(i => u ? KART[i].u === u : dersli(KART[i].u));
+  const eski = hepsi.filter(i => S.c[i] && S.c[i][1] <= g), yeni = hepsi.filter(i => !S.c[i]);
+  if (u) return [...karistir(eski), ...yeni];
+  // Üç yeni karttan ikisi sınavda çıkmış konulardan gelir
+  const n = GUNLUK_YENI - hepsi.filter(i => S.c[i] && S.c[i][3] === g).length, ilk = karistir(yeni.filter(i => KART[i].yil)), son = karistir(yeni.filter(i => !KART[i].yil)), sira = [];
+  while (sira.length < n && (ilk.length || son.length)) sira.push((sira.length % 3 < 2 && ilk.length || !son.length ? ilk : son).shift());
+  return [...karistir(eski), ...sira];
 }
 function kartYaz(id, p) {
   const g = gunNo(), e = S.c[id], k = e ? e[0] : 0;
@@ -192,6 +173,27 @@ function oyunBasla(u) {
   git('oyun', { sira, yon: sira.map(() => Math.random() < .5 ? 1 : 0), i: 0, c: -1, y: [], u: u || '' });
 }
 
+/* Oyunlar: yalnız alıştırma, kart ilerlemesine yazmaz */
+const sonuc = (yuz, b, m, is, ad) => `<section class="sahne">${CIZIM.sahne(yuz)}<h1>${b}</h1><p>${m}</p></section><div class="yigin"><button class="btn ana" id="yine" data-is="${is}">${ad}</button><button class="btn" id="don" data-git="hangisi">Oyunlara dön</button></div>`;
+const SRENK = 'abcdfhjkil', ERENK = 'daeigfjkl';
+function siraTur(tur, hata, eski) {
+  let i; do i = Math.floor(Math.random() * OLAY.length); while (eski.includes(i));
+  const o = karistir(OLAY[i].o).slice(0, 4);
+  return { ad: 'sira', d: OLAY[i], renk: SRENK[i], o, dogru: [...o].sort((a, b) => a[0] - b[0]), yer: 0, kotu: -1, tur, hata, eski: [...eski, i] };
+}
+let sonEs = -1;
+const sade = s => s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f’']/g, '').replace(/ı/g, 'i');
+let DIZIN;
+function araYaz() {
+  // Kartların yanında eğitim konu özetlerinde de arar: [konu, başlık, cevap, açıklama]
+  DIZIN = DIZIN || [...KARTLAR.map(i => [KART[i].u, KART[i].on, KART[i].arka, KART[i].e]), ...UNITELER.flatMap(u => u.ozet.map(([b, m]) => [u.id, b, '', m]))].map(x => [x, sade(x.slice(1).join(' '))]);
+  const k = sade($('#q').value).split(/\s+/).filter(Boolean), v = k.join('').length < 2 ? null : DIZIN.filter(([, m]) => k.every(x => m.includes(x))).map(x => x[0]);
+  $('#adet').textContent = !v ? '' : !v.length ? 'Bu kelimeyle sonuç yok.' : v.length > 30 ? `${v.length} sonuç bulundu, ilk 30 tanesi aşağıda.` : `${v.length} sonuç bulundu.`;
+  $('#bul').innerHTML = (v || []).slice(0, 30).map(([u, b, c, e]) => `<article class="bulunan" ${rk(u)}><span class="soft kucuk">${UNITE[u].ad}</span><h3>${b}</h3>${c ? `<b>${c}</b><p>${e}</p>` : maddeler(e)}</article>`).join('');
+}
+
+const sinav = y => { const p = y.split(', '), o = p.filter(x => !x.startsWith('AGS')), a = p.filter(x => x.startsWith('AGS')); return [o.length ? 'ÖABT ' + o.join(', ') : '', ...a].filter(Boolean).join(', '); };
+
 /* ---------- Görünümler ---------- */
 let gorunum = { ad: 'bugun' }, sayac = 0;
 const IK = {
@@ -203,7 +205,7 @@ const IK = {
   deneme: '<path fill-rule="evenodd" d="M9 1.500h6v2.500H9zM12 5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17zm-1.2 3.500v6l4.6 2.7 1.1-1.9-3.3-1.900V8.500z"/>'
 };
 const ikon = p => `<svg class="ik" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
-const SEKME = { bugun: 'Bugün', konular: 'Konular', kartlar: 'Kartlar', hangisi: 'Hangisi', yanlislar: 'Yanlış', deneme: 'Deneme' };
+const SEKME = { bugun: 'Bugün', konular: 'Konular', kartlar: 'Kartlar', hangisi: 'Oyunlar', yanlislar: 'Yanlış', deneme: 'Deneme' };
 $('div', menu).innerHTML = Object.entries(SEKME).map(([k, a]) => `<button id="s-${k}" data-git="${k}">${ikon(IK[k])}${a}</button>`).join('');
 
 function git(ad, ek = {}) { gorunum = { ad, ...ek }; ciz(); scrollTo(0, 0); const h = $('h1,h2', app); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
@@ -212,44 +214,50 @@ function ciz() {
   const g = gorunum.ad, tam = g === 'soru' || (g === 'oyun' && gorunum.i < gorunum.sira.length) || (g === 'kartlar' && gorunum.sira && gorunum.sira.length);
   menu.hidden = tam;
   app.className = (g === 'bugun' ? 'hero ' : '') + (tam ? 'tam' : '');
-  const sek = { unite: 'konular', oyun: 'hangisi', sonuc: 'deneme', incele: 'deneme', ayarlar: 'bugun' }[g] || g;
+  const sek = { unite: 'konular', oyun: 'hangisi', sira: 'hangisi', esle: 'hangisi', ara: 'kartlar', sonuc: 'deneme', incele: 'deneme', ayarlar: 'bugun' }[g] || g;
   menu.querySelectorAll('button').forEach(b => b.dataset.git === sek ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   app.innerHTML = E[g]();
   if (E[g + 'Son']) E[g + 'Son']();
 }
-const { RENK, nesne } = CIZIM;
 const rk = u => `style="--r:${RENK[u]}"`;
 const cubuk = (a, b) => `<div class="cubuk" aria-hidden="true"><i style="width:${b ? Math.round(a / b * 100) : 0}%"></i></div>`;
 
 function kapak() {
-  const n = dogruSay(TUM), biten = UNITELER.filter(u => dogruSay(unSoru(u)) >= u.soru.length / 2).map(u => RENK[u.id]);
-  return `<section class="kapak">${CIZIM.kapak(biten)}<div class="balon"><h1>Bugün ne çalışalım?</h1>${n ? `<p>${TUM.length} sorunun ${n} tanesini biliyorsun.</p>` : ''}</div><button class="ayar" id="ayar" data-git="ayarlar" aria-label="Ayarlar">${ikon('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>')}</button></section>`;
+  const k = KARTLAR.filter(i => dersli(KART[i].u)), n = bilinen(k), biten = UNITELER.filter(u => { const [a, b] = ilerle(u); return a >= b / 2; }).map(u => RENK[u.id]);
+  return `<section class="kapak">${CIZIM.kapak(biten)}<div class="balon"><h1>Biraz çalışalım mı?</h1><p>${n ? `${k.length} kartın ${n} tanesini biliyorsun.` : `${k.length} kart ve ${TUM.filter(i => dersli(SORU[i].u)).length} soru seni bekliyor.`}</p></div><button class="ayar" id="ayar" data-git="ayarlar" aria-label="Ayarlar">${ikon('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>')}</button></section>`;
 }
 const sahne = (hal, b, p) => `<section class="sahne">${CIZIM.sahne(hal)}<h1>${b}</h1><p>${p}</p></section>`;
 
-const konuKutu = (u, ek = '') => { const ids = unSoru(u), n = dogruSay(ids); return `<button class="konu ${ek}" id="u-${u.id}" data-unite="${u.id}" ${rk(u.id)}><b>${u.ad}</b>${nesne(u.id)}<span class="ilr"><span>${n}/${ids.length}</span>${cubuk(n, ids.length)}</span></button>`; };
-const uniteListe = () => `<div class="konular">${UNITELER.map(u => konuKutu(u)).join('')}</div>`;
+const konuKutu = (u, ek = '') => { const [n, top] = ilerle(u); return `<button class="konu ${ek}" id="u-${u.id}" data-unite="${u.id}" ${rk(u.id)}><b>${u.ad}</b>${nesne(u.id)}<span class="ilr"><span>${n}/${top}</span>${cubuk(n, top)}</span></button>`; };
+const uniteListe = () => Object.keys(DERSLER).filter(d => !DERS || d === DERS).map(d => `<section class="yigin"><h2>${DERSADI[d]}</h2><div class="konular">${UNITELER.filter(u => u.ders === d).map(u => konuKutu(u)).join('')}</div></section>`).join('');
 // Başlanıp bitmemiş konu, yoksa hiç başlanmamış ilk konu
 function siradaki() {
-  const o = u => dogruSay(unSoru(u)) / u.soru.length, a = UNITELER.filter(u => o(u) < 1);
-  return a.filter(u => u.soru.some(s => S.q[s[0]])).sort((x, y) => o(y) - o(x))[0] || a[0] || UNITELER[0];
+  const o = u => { const [a, b] = ilerle(u); return a / b; }, D = UNITELER.filter(u => dersli(u.id)), a = D.filter(u => o(u) < 1);
+  return a.filter(u => u.soru.some(s => S.q[s[0]]) || u.kart.some(k => S.c[k[0]])).sort((x, y) => o(y) - o(x))[0] || a[0] || D[0];
 }
 const maddeler = m => m.split('\n').length < 2 ? `<p>${m}</p>` : `<ul>${m.split('\n').map(x => `<li>${x.replace(/^([^:.]{2,48}):/, '<b>$1:</b>')}</li>`).join('')}</ul>`;
 
 const E = {
   bugun() {
-    const d = S.d[gunNo()] || [0, 0], y = yanlislar().length, k = kartSirasi().length;
-    return kapak() + `<div id="durum">${durumHtml()}</div>
-    <section class="yigin">${yarim() ? `<button class="btn ana" id="devam" data-git="soru">Kaldığın yerden devam et</button>` : ''}
-    <button class="btn ${yarim() ? '' : 'ana'}" id="gunluk" data-is="gunluk">${d[0] ? '10 soru daha çöz' : '10 soru çöz'}</button>
-    <div class="ikili"><button class="sayi" id="b-kart" data-git="kartlar">${nesne('kart')}<b>${k}</b><span>tekrar kartı</span></button><button class="sayi" id="b-yan" data-git="yanlislar">${nesne('defter')}<b>${y}</b><span>yanlış soru</span></button></div></section>
+    const d = S.d[gunNo()] || [0, 0], y = yanlislar().length, k = kartSirasi().length, z = zor().length, ym = yarim();
+    return kapak() + `<div id="durum">${durumHtml()}</div>${dersSec()}
+    <section class="yigin">${ym ? `<button class="btn ana" id="devam" data-git="soru">Kaldığın yerden devam et</button>` : ''}
+    <button class="btn ${ym ? '' : 'ana'}" id="kbasla" data-is="${k ? 'kart-basla' : 'karisik'}">${k ? `Bugünkü ${k} karta başla` : 'Karışık 20 kart'}</button>
+    <button class="btn" id="gunluk" data-is="gunluk">${d[0] ? '10 soru daha çöz' : '10 soru çöz'}</button>
+    <div class="ikili"><button class="sayi" id="b-zor" data-is="zor" ${z ? '' : 'disabled'}>${nesne('yildiz')}<b>${z}</b><span>bilemediğim</span></button><button class="sayi" id="b-yan" data-git="yanlislar">${nesne('defter')}<b>${y}</b><span>yanlış soru</span></button></div></section>
     <section class="yigin"><h2>Sıradaki konu</h2>${konuKutu(siradaki(), 'genis')}</section>`;
   },
 
   konular() {
-    return `<div class="yigin"><h1>Konular</h1><p>Konuyu oku, kartlarına bak, sonra sorularını çöz.</p></div>${uniteListe()}`;
+    return `<div class="yigin"><h1>Konular</h1><p>Konuyu aç, kartlarına bak, sonra sorularını çöz.</p></div>${dersSec()}${uniteListe()}`;
   },
   unite() {
+    if (UNITE[gorunum.id].alan) {
+      const u = UNITE[gorunum.id], [n, top] = ilerle(u);
+      return `<header class="kbas" ${rk(u.id)}><button class="geri" id="geri" data-git="konular">Konular</button><h1>${u.ad}</h1>${nesne(u.id)}<span class="ilr"><span>${n}/${top} kart</span>${cubuk(n, top)}</span></header>
+      <div class="yigin"><button class="btn ana" id="ukart" data-is="unite-kart">Kartlara başla</button><button class="btn" id="hepsi" data-is="unite-hepsi">${u.soru.length} soru çöz</button></div>
+      <details><summary class="btn ince">Kartları liste olarak oku</summary><section class="ozet">${u.kart.map(k => `<div><h3>${k[1]}</h3><p><b>${k[2]}</b></p><p>${k[3]}</p></div>`).join('')}</section></details>`;
+    }
     const u = UNITE[gorunum.id], ids = unSoru(u), ok = S.r[u.id] > 0, n = dogruSay(ids);
     return `<header class="kbas" ${rk(u.id)}><button class="geri" id="geri" data-git="konular">Konular</button><h1>${u.ad}</h1>${nesne(u.id)}<span class="ilr"><span>${n}/${ids.length} soru</span>${cubuk(n, ids.length)}</span></header>
     <div class="yigin"><button class="btn ana" id="coz" data-is="unite-soru">10 soru çöz</button>
@@ -261,7 +269,8 @@ const E = {
 
   hangisi() {
     const hep = Object.keys(HANGI);
-    return `<div class="yigin"><h1>Hangisi?</h1><p>Kartta bir örnek, altında sık karıştırılan iki kavram var. Örnek hangisine uyuyorsa onu seç.</p></div>
+    return `<h1>Oyunlar</h1><section class="yigin"><h2>Tarih</h2><div class="ikili"><button class="oyun" id="b-sira" data-is="sira" ${rk('i')}><b>Sıraya diz</b>Hangisi önce oldu?</button><button class="oyun" id="b-esle" data-is="esle" ${rk('f')}><b>Eşleştir</b>Çiftleri bul</button></div></section>
+    <div class="yigin"><h2>Eğitim: Hangisi?</h2><p>Kartta bir örnek, altında sık karıştırılan iki kavram var. Örnek hangisine uyuyorsa onu seç.</p></div>
     <button class="btn ana" id="hkarisik" data-hangi="">Karışık 10 kart</button>
     <div class="konular">${UNITELER.filter(u => HKONU[u.id]).map(u => { const a = HKONU[u.id], n = hBilinen(a); return `<button class="konu" id="g-${u.id}" data-hangi="${u.id}" ${rk(u.id)}><b>${u.ad}</b>${nesne(u.id)}<span class="ilr"><span>${n}/${a.length}</span>${cubuk(n, a.length)}</span></button>`; }).join('')}</div>
     <p class="soft kucuk">${HANGISI.length} kavram çifti, ${hep.length} örnek. Bilemediğin örnekler sonraki turda öne geçer.</p>`;
@@ -306,17 +315,19 @@ const E = {
   kartlar() {
     const G = gorunum;
     if (!G.sira) {
-      const k = kartSirasi(), g = gunNo(), ogr = Object.values(S.c).filter(c => c[0] >= 3).length, top = Object.keys(KART).length;
-      const yarin = Object.values(S.c).filter(c => c[1] === g + 1).length;
-      return `${k.length ? '<div class="yigin"><h1>Kartlar</h1><p>Bildiğin kart daha geç, bilemediğin kart daha erken karşına çıkar.</p></div>' : sahne('uyku', 'Bugünkü kartlar bitti', yarin ? `Yarın en az ${yarin} kart seni bekliyor.` : 'Yarın yeni kartlar gelecek.')}
-      <div class="ikili"><div class="sayi"><b>${k.length}</b><span>bugünkü kart</span></div><div class="sayi"><b>${ogr}/${top}</b><span>öğrenilen kart</span></div></div>
-      ${k.length ? '<button class="btn ana" id="kbasla" data-is="kart-basla">Kartlara başla</button>' : ''}
-      <p class="soft kucuk">Her gün en çok 10 yeni kart açılır. Belirli bir konunun kartları için Konular bölümüne girebilirsin.</p>`;
+      const k = kartSirasi(), g = gunNo(), z = zor().length, c = CIKAN.filter(i => dersli(KART[i].u)).length;
+      const yarin = Object.entries(S.c).filter(([i, c]) => c[1] === g + 1 && dersli(KART[i].u)).length;
+      return `${k.length ? '<div class="yigin"><h1>Kartlar</h1><p>Bildiğin kart daha geç, bilemediğin kart daha erken karşına çıkar.</p></div>' : sahne('normal', 'Bugünkü kartlar bitti', yarin ? `Yarın en az ${yarin} kart seni bekliyor.` : 'Yarın yeni kartlar gelecek.')}
+      ${dersSec()}
+      <div class="yigin"><button class="btn ana" id="kbasla" data-is="${k.length ? 'kart-basla' : 'karisik'}">${k.length ? `Bugünkü ${k.length} karta başla` : 'Karışık 20 kart'}</button>
+      <div class="ikili"><button class="sayi" id="b-cikan" data-is="cikan" ${c ? '' : 'disabled'}>${nesne('kart')}<b>${c}</b><span>çıkmış konu</span></button><button class="sayi" id="b-zor" data-is="zor" ${z ? '' : 'disabled'}>${nesne('yildiz')}<b>${z}</b><span>bilemediğim</span></button></div>
+      <button class="btn ince" id="b-ara" data-is="ara">Konularda ara</button></div>
+      <p class="soft kucuk">Her gün en çok ${GUNLUK_YENI} yeni kart açılır. Belirli bir konunun kartları için Konular bölümüne girebilirsin.</p>`;
     }
     if (!G.sira.length) return `${sahne('mutlu', 'Kartlar bitti', `${G.top} kartı tamamladın.`)}<button class="btn ana" id="don" ${G.u ? `data-unite="${G.u}"` : 'data-git="bugun"'}>${G.u ? 'Konuya dön' : 'Ana ekrana dön'}</button>`;
     const k = KART[G.sira[0]], e = S.c[k.id], say2 = n => n === 1 ? 'yarın' : n + ' gün sonra', bil = ARALIK[Math.min(ARALIK.length - 1, (e ? e[0] + 1 : 2))];
     return `<div class="ust" ${rk(k.u)}><div class="sat"><button class="geri" id="cik" ${G.u ? `data-unite="${G.u}"` : 'data-git="kartlar"'}>Çık</button><span class="etiket">${UNITE[k.u].ad}</span></div><h2 class="soft" style="font-size:15px">${G.sira.length} kart kaldı</h2>${cubuk(G.top - G.sira.length, G.top)}</div>
-    <button class="kart ${G.acik ? 'acildi' : ''}" id="kart" data-is="cevir" aria-live="polite" ${rk(k.u)}><span class="on">${nesne(k.u)}<strong>${k.on}</strong></span>${G.acik ? `<span class="arka"><b>${k.arka}</b><span>${k.e}</span></span>` : ''}</button>
+    <button class="kart ${G.acik ? 'acildi' : ''}" id="kart" data-is="cevir" aria-live="polite" ${rk(k.u)}><span class="on">${nesne(k.u)}<strong>${k.on}</strong>${k.yil && !G.acik ? `<span class="yil">Bu konu çıktı: ${sinav(k.yil)}</span>` : ''}</span>${G.acik ? `<span class="arka"><b>${k.arka}</b><span>${k.e}</span></span>` : ''}</button>
     <div class="alt"><div>${G.acik ? `<div class="uclu"><button class="btn" id="k0" data-kart="0">Bilemedim<small>birazdan</small></button><button class="btn" id="k1" data-kart="1">Zorlandım<small>yarın</small></button><button class="btn ana" id="k2" data-kart="2">Bildim<small>${say2(bil)}</small></button></div>` : '<button class="btn ana" id="cevir" data-is="cevir">Cevabı göster</button>'}</div></div>`;
   },
 
@@ -329,8 +340,8 @@ const E = {
   deneme() {
     return `<div class="yigin"><h1>Deneme</h1><p>Dört yanlış bir doğruyu götürür. Çıksan da süre işlemeye devam eder.</p></div>
     ${yarim() && S.run.bit ? '<button class="btn ana" id="devam" data-git="soru">Yarım kalan denemeye dön</button>' : ''}
-    <div class="yigin">${Object.entries(DENEME).map(([k, d]) => `<button class="konu genis" id="d-${k}" data-deneme="${k}" style="--r:${k === 'tam' ? '#b8294f' : '#0e7c80'}"><b>${d.ad}</b>${nesne('saat')}<span class="not2">${d.not}</span></button>`).join('')}</div>
-    <p class="soft kucuk">Havuzda ${TUM.length} soru var. Denemelerde önce az çözdüğün sorular gelir, sonra tanıdık sorular tekrar eder.</p>
+    <div class="yigin">${Object.entries(DENEME).map(([k, d]) => `<button class="konu genis" id="d-${k}" data-deneme="${k}" style="--r:${d.renk}"><b>${d.ad}</b>${nesne('saat')}<span class="not2">${d.not}</span></button>`).join('')}</div>
+    <p class="soft kucuk">Önce az çözdüğün sorular gelir, sonra tanıdık sorular tekrar eder.</p>
     ${S.m.length ? `<section class="yigin"><h2>Önceki denemeler</h2><div class="liste">${S.m.map((m, no) => { const p = puanla(m); return `<button class="oge" id="m${m.t}" data-sonuc="${m.t}"><span class="sat"><b>${no + 1}. ${DENEME[m.tur].ad.toLocaleLowerCase('tr-TR')}</b><span><b>${sayi(p.net)}</b> net</span></span><span class="soft kucuk">${p.d} doğru, ${p.y} yanlış, ${p.b} boş</span></button>`; }).reverse().join('')}</div></section>` : ''}`;
   },
   sonuc() {
@@ -343,16 +354,26 @@ const E = {
     <section class="yigin"><h2>Cevaplar</h2><div class="liste">${m.ids.map((i, n) => soruOzet(i, m.c[i], `${n + 1}. soru, ${!(i in m.c) ? 'boş' : m.c[i] === 0 ? 'doğru' : 'yanlış'}`)).join('')}</div></section>`;
   },
 
+  sira() {
+    if (gorunum.tur > 5) return sonuc(gorunum.hata < 5 ? 'mutlu' : 'normal', 'Sıralama bitti', gorunum.hata ? `5 sıralamada ${gorunum.hata} kez yanıldın.` : 'Hiç yanılmadın.', 'sira', 'Yeniden oyna');
+    const bitti = gorunum.yer === gorunum.dogru.length;
+    return `<div class="ust" ${rk(gorunum.renk)}><div class="sat"><button class="geri" id="cik" data-git="hangisi">Çık</button><span class="etiket">${gorunum.d.ad}</span></div><h2>En eskiden başla</h2><p class="soft">${gorunum.tur}. sıralama, toplam 5</p></div>
+    <div class="yigin">${gorunum.o.map((x, i) => { const s = gorunum.dogru.indexOf(x), tamam = s < gorunum.yer; return `<button class="sec ${tamam ? 'dogru' : gorunum.kotu === i ? 'yanlis' : ''}" id="s${i}" data-s="${i}" ${tamam ? 'disabled' : ''}>${x[2]}${tamam ? `<small>${s + 1}. sırada, ${x[1]}</small>` : ''}</button>`; }).join('')}</div>
+    <p class="mesaj" role="status">${bitti ? 'Sıra tamam.' : gorunum.kotu >= 0 ? 'Ondan önce olan var.' : ''}</p>${bitti ? `<button class="btn ana" id="ileri" data-is="siraIleri">${gorunum.tur < 5 ? 'Sonraki' : 'Bitir'}</button>` : ''}`;
+  },
+  esle() {
+    const bitti = gorunum.tamam.size === gorunum.p.length, dg = (y, i) => { const no = y ? gorunum.sag[i] : i, ok = gorunum.tamam.has(no), k = gorunum.kotu && gorunum.kotu[y] === i; return `<button class="sec ${ok ? 'dogru' : k ? 'yanlis' : ''}" id="e${y}${i}" data-e="${y}${i}" aria-pressed="${gorunum.sec[y] === i}" ${ok ? 'disabled' : ''}>${gorunum.p[no][y]}</button>`; };
+    return `<div class="ust" ${rk(gorunum.renk)}><div class="sat"><button class="geri" id="cik" data-git="hangisi">Çık</button><span class="etiket">${gorunum.d.ad}</span></div><h2>Çiftleri bul</h2><p class="soft">Soldan birine, sonra sağdaki eşine dokun.</p></div>
+    <div class="esler"><div>${gorunum.p.map((_, i) => dg(0, i)).join('')}</div><div>${gorunum.p.map((_, i) => dg(1, i)).join('')}</div></div>
+    <p class="mesaj" role="status">${bitti ? (gorunum.hata ? `Hepsi tamam, ${gorunum.hata} kez yanıldın.` : 'Hepsi tamam, hiç yanılmadın.') : gorunum.kotu ? 'Bu ikisi eş değil.' : ''}</p>${bitti ? '<button class="btn ana" id="ileri" data-is="esle">Yeni eşleştirme</button><button class="btn" id="don" data-git="hangisi">Oyunlara dön</button>' : ''}`;
+  },
+  ara() { return `<div><button class="geri" id="geri" data-git="kartlar">Geri</button><h1>Konularda ara</h1></div><label for="q">Kelime yaz<input type="search" id="q" placeholder="Örnek: Lozan" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></label><p class="soft" id="adet" role="status"></p><section class="yigin" id="bul"></section>`; },
   ayarlar() {
     return `<div><button class="geri" id="geri" data-git="bugun">Geri</button><h1>Ayarlar</h1></div><div id="durum">${durumHtml()}</div>
-    <section class="yigin"><h2>Yedek</h2><p>${{ tamam: 'İlerlemen Claude hesabında kayıtlı.', yok: 'Şu an yalnız bu telefonda duruyor.', yerel: 'İlerlemen yalnız bu telefonda duruyor. Simgeyi silersen ya da telefon değiştirirsen gider.', hata: 'Son kayıt başarısız oldu.' }[bulutDurum] || 'Kayıt bağlantısı kuruluyor.'} ${SITE ? 'Arada bir kodu kopyalayıp notlarında sakla.' : 'İstersen kodu kopyalayıp notlarında sakla.'}</p>
+    <section class="yigin"><h2>Yedek</h2><p>İlerlemen yalnız bu telefonda duruyor. Simgeyi silersen ya da telefon değiştirirsen gider. Arada bir kodu kopyalayıp notlarında sakla.</p>
       <button class="btn" id="kopya" data-is="kopya">Yedek kodunu kopyala</button><label>Yedekten geri yükle<textarea id="kod" placeholder="Kodu buraya yapıştır" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea></label><button class="btn" id="yukle" data-is="yukle">Geri yükle</button><p id="ymsj" aria-live="polite"></p></section>
-    ${SITE ? '' : `<claude-share><section class="yigin"><h2>Paylaş</h2><button class="btn" id="paylas">Paylaşım ayarlarını aç</button></section></claude-share>`}
-    <section class="yigin"><h2>Kaynaklar</h2><ul>
-      <li><a href="https://dokuman.osym.gov.tr/pdfdokuman/2026/MEB-AGS/konudagilimi08012026.pdf">ÖSYM konu listesi (konu başlıkları)</a></li>
-      <li><a href="https://tymm.meb.gov.tr/upload/brosur/2024programortakmetinOnayli.pdf">Türkiye Yüzyılı Maarif Modeli Ortak Metni</a></li>
-      <li><a href="https://www.mevzuat.gov.tr/MevzuatMetin/1.5.1739.pdf">1739 sayılı Millî Eğitim Temel Kanunu</a></li></ul>
-      <p class="soft kucuk">Sorular ve örnekler bu uygulama için yapay zekâyla yazıldı, çıkmış soru değildir. Ders kitabında farklı bir bilgi görürsen kitabı esas al.</p></section>
+    <section class="yigin"><h2>Hakkında</h2><p>Kartlar ve sorular bu uygulama için yapay zekâyla yazıldı, çıkmış soruların kendisi değildir. Sınav yılı yazan kartların konusu o sınavda soruldu. 2021 ve sonrasında ÖSYM soruların yalnız bir kısmını açıkladığı için o yıllar eksiktir. Ders kitabında farklı bir bilgi görürsen kitabı esas al.</p>
+      <h3>Kaynaklar</h3><ul><li><a href="https://dokuman.osym.gov.tr/pdfdokuman/2014/KPSS/SINAVSORULARI/2014KPSSOABTSosyalBilgiler.pdf">ÖABT 2014</a></li><li><a href="https://dokuman.osym.gov.tr/pdfdokuman/2015/KPSS/SINAVSORULARI/2015KPSSOABTSosyalBilgiler.pdf">ÖABT 2015</a></li><li><a href="https://dokuman.osym.gov.tr/pdfdokuman/2016/KPSS/OABT/SOSYALBILGILER20082016.pdf">ÖABT 2016</a></li><li><a href="https://dokuman.osym.gov.tr/pdfdokuman/2017/KPSS/SINAVSORULARI/2017KPSSOABTSosyalBilgileri.pdf">ÖABT 2017</a></li><li><a href="https://dokuman.osym.gov.tr/pdfdokuman/2018/KPSS/SINAVSORULARI/2018KPSSOABTSosyalBilgiler12112019.pdf">ÖABT 2018</a></li><li><a href="https://dokuman.osym.gov.tr/pdfdokuman/2019/KPSS/SINAVSORULARI/2019_OABT_Sosyal_Bilgiler.pdf">ÖABT 2019</a></li><li><a href="https://dokuman.osym.gov.tr/pdfdokuman/2020/KPSS/SINAVSORULARI/2020_OABT_Sosyal_Bilgiler.pdf">ÖABT 2020</a></li><li><a href="https://dokuman.osym.gov.tr/pdfdokuman/2025/MEB-AGS/ags_kitapcik13072025.pdf">AGS 2025</a></li><li><a href="https://dokuman.osym.gov.tr/pdfdokuman/2026/MEB-AGS/konudagilimi08012026.pdf">ÖSYM konu listesi</a></li><li><a href="https://tymm.meb.gov.tr/upload/brosur/2024programortakmetinOnayli.pdf">Türkiye Yüzyılı Maarif Modeli Ortak Metni</a></li><li><a href="https://www.mevzuat.gov.tr/MevzuatMetin/1.5.1739.pdf">1739 sayılı Millî Eğitim Temel Kanunu</a></li></ul></section>
     <button class="btn ince" id="sifirla" data-is="sifirla" style="color:var(--no)">Bütün ilerlemeyi sil</button>`;
   }
 };
@@ -368,7 +389,13 @@ function sor(b, m, e, f) { $('#sor-b').textContent = b; $('#sor-m').textContent 
 $('#sor-h').onclick = () => $('#sor').close();
 const yeniCalisma = f => yarim() && S.run.bit ? sor('Yarım kalan denemen var', 'Yeni bir çalışma başlatırsan yarım kalan deneme silinir.', 'Yeniden başla', f) : f();
 
+const gits = g => git('sira', g), kartAc = ids => { if (ids.length) git('kartlar', { sira: ids, top: ids.length }); };
 const IS = {
+  sira: () => gits(siraTur(1, 0, [])), siraIleri: () => gits(gorunum.tur < 5 ? siraTur(gorunum.tur + 1, gorunum.hata, gorunum.eski) : { ...gorunum, tur: 6 }),
+  esle() { let i; do i = Math.floor(Math.random() * CIFT.length); while (i === sonEs); sonEs = i; git('esle', { d: CIFT[i], renk: ERENK[i], p: karistir(CIFT[i].o).slice(0, 5), sag: karistir([0, 1, 2, 3, 4]), sec: [-1, -1], tamam: new Set(), kotu: null, hata: 0 }); },
+  ara() { git('ara'); $('#q').addEventListener('input', araYaz); $('#q').focus(); },
+  karisik: () => kartAc(karistir(KARTLAR.filter(i => dersli(KART[i].u))).slice(0, 20)), zor: () => kartAc(karistir(zor()).slice(0, 30)),
+  cikan() { const a = karistir(CIKAN.filter(i => dersli(KART[i].u))), b = i => S.c[i] && S.c[i][0] > 1; kartAc([...a.filter(i => !b(i)), ...a.filter(b)].slice(0, 20)); },
   gunluk: () => yeniCalisma(() => basla('gunluk', gunlukSet())),
   'unite-soru': () => yeniCalisma(() => basla('unite', sec(unSoru(UNITE[gorunum.id]), 10), gorunum.id)),
   'unite-hepsi': () => yeniCalisma(() => basla('unite', karistir(unSoru(UNITE[gorunum.id])), gorunum.id)),
@@ -395,6 +422,16 @@ document.addEventListener('click', o => {
   const b = o.target.closest('button'); if (!b || b.disabled) return;
   const d = b.dataset;
   if (d.git) return git(d.git);
+  if ('ders' in d) { DERS = d.ders; try { localStorage.setItem('ders-secimi', DERS); } catch (e) {} ciz(); $('#' + b.id).focus({ preventScroll: true }); return; }
+  if (b.dataset.s) {
+    const i = +b.dataset.s; if (gorunum.dogru[gorunum.yer] === gorunum.o[i]) { gorunum.yer++; gorunum.kotu = -1; if (gorunum.yer === 3) gorunum.yer = 4; } else { gorunum.kotu = i; gorunum.hata++; }
+    ciz(); const n = $('#ileri') || (gorunum.kotu < 0 ? $('.sec:not(:disabled)') : $('#s' + i)); n.focus({ preventScroll: true }); return;
+  }
+  if (b.dataset.e) {
+    const y = +b.dataset.e[0], i = +b.dataset.e[1]; gorunum.kotu = null; gorunum.sec[y] = gorunum.sec[y] === i ? -1 : i;
+    if (gorunum.sec[0] >= 0 && gorunum.sec[1] >= 0) { if (gorunum.sag[gorunum.sec[1]] === gorunum.sec[0]) gorunum.tamam.add(gorunum.sec[0]); else { gorunum.kotu = [...gorunum.sec]; gorunum.hata++; } gorunum.sec = [-1, -1]; }
+    ciz(); const n = $('#ileri') || $('#e' + y + i); (n.disabled ? $('.sec:not(:disabled)') : n).focus({ preventScroll: true }); return;
+  }
   if (d.unite) return git('unite', { id: d.unite });
   if ('hangi' in d) return oyunBasla(d.hangi);
   if (d.sec) {
@@ -405,7 +442,7 @@ document.addEventListener('click', o => {
   }
   if (d.sonuc) return git('sonuc', { t: +d.sonuc });
   if (d.soru) { S.run.i = +d.soru; S.run.ts = Date.now(); kaydet(); return git('soru'); }
-  if (d.deneme) return yeniCalisma(() => { const D = DENEME[d.deneme]; sor(D.ad, D.not + ' Süre, başlar başlamaz işler.', 'Başla', () => basla(d.deneme, sec(TUM, D.n))); });
+  if (d.deneme) return yeniCalisma(() => { const D = DENEME[d.deneme]; sor(D.ad, D.not + ' Süre, başlar başlamaz işler.', 'Başla', () => basla(d.deneme, sec(TUM.filter(i => !UNITE[SORU[i].u].alan === !D.alan), D.n))); });
   if (d.kart) { const G = gorunum, id = G.sira.shift(); kartYaz(id, +d.kart); if (d.kart === '0') G.sira.push(id); G.acik = false; ciz(); const n = $('#cevir') || $('h1'); if (n) n.focus({ preventScroll: true }); return; }
   if (d.sik) {
     const R = S.run, id = R.ids[R.i], v = +d.sik;
@@ -417,24 +454,11 @@ document.addEventListener('click', o => {
   }
   if (d.is) IS[d.is]();
 });
-(async () => {
-  try {
-    const ui = window.claude && claude.use && await claude.use('ui'); if (!ui) return;
-    let son = null; const pay = await ui.share({ at: document.body, change(s) { son = s; } });
-    document.addEventListener('click', o => { if (o.target.id === 'paylas' && son) pay.set({ open: !son.open }); });
-  } catch (e) {}
-})();
-
 /* ---------- Açılış ---------- */
-function ac(d) {
-  S = yerelOku();
-  if (d && d.S) S = birlestir(S, temizle(d.S));
-  const g = d && d.g; if (g && E[g.ad] && (g.ad !== 'unite' || UNITE[g.id]) && (g.ad !== 'oyun' || (Array.isArray(g.sira) && g.sira.every(i => HANGI[i]))) && !(g.ad === 'kartlar' && g.sira && !g.sira.every(i => KART[i])) && g.ad !== 'calisSonu') gorunum = g;
-  if (S.run.ids && S.run.bit && Date.now() >= S.run.bit) denemeBitir(); else ciz();
-  baglan();
-}
-if (SITE && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-const sicak = window.claude && claude.hot;
-if (sicak && sicak.snapshot) sicak.snapshot(() => ({ S, g: gorunum }));
-if (sicak && sicak.ready) sicak.ready(ac); else ac(sicak && sicak.data);
+S = yerelOku(); kaydet();
+if (S.run.ids && S.run.bit && Date.now() >= S.run.bit) denemeBitir(); else ciz();
+// Uygulama ertesi gün arka plandan dönerse ana ekran tazelensin
+document.addEventListener('visibilitychange', () => { if (!document.hidden && gorunum.ad === 'bugun') ciz(); });
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }

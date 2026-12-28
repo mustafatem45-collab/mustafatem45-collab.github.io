@@ -1,12 +1,12 @@
 {
- "name": "Eğitim bilimleri",
- "short_name": "Eğitim",
+ "name": "Lale",
+ "short_name": "Lale",
  "lang": "tr",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#ffffff",
- "theme_color": "#ff9f88",
+ "background_color": "#fffdfb",
+ "theme_color": "#17726d",
  "icons": [
   {
    "src": "simge-192.png",
