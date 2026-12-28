@@ -19,7 +19,7 @@ const HANGI = {}, HKONU = {};
 HANGISI.forEach(([p, u, a, b, fark, ornek]) => ornek.forEach(([q, c, e], n) => { const id = p + '-' + n; HANGI[id] = { id, p, u, ad: [a, b], fark, q, c, e }; (HKONU[u] = HKONU[u] || []).push(id); }));
 
 // Ders seçimi: ana ekran, konular ve kartlar yalnız seçilen dersi gösterir. Boşsa hepsi.
-const DERSLER = { tarih: ['Tarih', 'abcdefghijkl'], egitim: ['Eğitim', ''] };
+const DERSLER = { tarih: ['Tarih', 'uabcdefghijklv'], egitim: ['Eğitim', ''] };
 Object.entries(DERSLER).forEach(([d, x]) => UNITELER.forEach(u => { if (u.alan ? x[1].includes(u.id) : d === 'egitim') u.ders = d; }));
 const DERSADI = { tarih: 'Tarih', egitim: 'Eğitim bilimleri' };
 let DERS = ''; try { DERS = localStorage.getItem('ders-secimi') || ''; } catch (e) {} if (!DERSLER[DERS]) DERS = '';
@@ -369,7 +369,7 @@ const IS = {
   cikan() { const a = karistir(CIKAN.filter(i => dersli(KART[i].u))), b = i => S.c[i] && S.c[i][0] > 1; kartAc([...a.filter(i => !b(i)), ...a.filter(b)].slice(0, 20)); },
   gunluk: () => yeniCalisma(() => basla('gunluk', gunlukSet())),
   'unite-soru': () => yeniCalisma(() => basla('unite', sec(unSoru(UNITE[gorunum.id]), 10), gorunum.id)),
-  'unite-kart'() { const u = gorunum.id, s = kartSirasi(u), k = s.length ? s : UNITE[u].kart.map(x => x[0]); git('kartlar', { sira: k, top: k.length, u }); },
+  'unite-kart'() { const u = gorunum.id, s = kartSirasi(u), k = (s.length ? s : karistir(UNITE[u].kart.map(x => x[0]))).slice(0, 20); git('kartlar', { sira: k, top: k.length, u }); },
   'kart-basla'() { const k = kartSirasi(); git('kartlar', { sira: k, top: k.length }); },
   'yanlis-coz': () => yeniCalisma(() => basla('yanlis', yanlislar().slice(0, 20))),
   cevir() { gorunum.acik = !gorunum.acik; ciz(); $(gorunum.acik ? '#k2' : '#cevir').focus({ preventScroll: true }); },

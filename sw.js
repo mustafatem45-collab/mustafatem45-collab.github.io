@@ -1,5 +1,5 @@
 // Uygulama internetsiz de açılsın diye dosyaları telefonda saklar. İnternet varsa önce yenisine bakar.
-const AD = 'egitim-dc232e59ea', DOSYA = ["./", "icerik.js", "hangisi.js", "alan.js", "alansoru.js", "oyun.js", "cizim.js", "uygulama.js", "site.webmanifest", "simge-180.png"];
+const AD = 'egitim-84af196ac6', DOSYA = ["./", "icerik.js", "hangisi.js", "alan.js", "alansoru.js", "oyun.js", "cizim.js", "uygulama.js", "site.webmanifest", "simge-180.png"];
 self.addEventListener('install', e => e.waitUntil(caches.open(AD).then(c => c.addAll(DOSYA.map(d => new Request(d, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('egitim-') && x !== AD && x !== 'egitim-yazi').map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
